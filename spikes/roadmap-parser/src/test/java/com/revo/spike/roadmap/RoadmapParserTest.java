@@ -1,7 +1,10 @@
 package com.revo.spike.roadmap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -37,6 +40,34 @@ class RoadmapParserTest {
         assertEquals("Lộ trình tiếng Việt", roadmap.headline());
         assertEquals("Giới thiệu bản thân", roadmap.days().getFirst().title());
         assertEquals("Ôn tập cuối tuần.", roadmap.days().getLast().prompt());
+    }
+
+    @Test
+    void extractsAllEightFieldsFromALessonAndLeavesReviewAsRawPrompt() throws Exception {
+        var days = parser.parse(fixture()).days();
+
+        var expected = new LessonPrompt("Giới thiệu bản thân", "Nói rõ vai trò", "Không có",
+                List.of("Tôi đang học", "Tôi thích", "Mục tiêu của tôi"), "Present simple",
+                "Gặp đồng nghiệp mới", "Tell me about yourself.", "Nói đủ hai câu");
+        assertEquals(expected, days.getFirst().lesson());
+        assertTrue(days.getFirst().lesson().hasAllFields());
+        assertNull(days.getLast().lesson());
+    }
+
+    @Test
+    void returnsEmptyFieldsWhenLessonLabelsAreMissing() throws Exception {
+        var lesson = parser.parse(fixture()).days().get(1).lesson();
+
+        assertEquals(new LessonPrompt("Ôn từ vựng", "Hỏi một câu", "", List.of(), "", "", "", ""), lesson);
+        assertFalse(lesson.hasAllFields());
+    }
+
+    @Test
+    void keepsOnlyTheFirstThreeExpressionsAndSupportsThePlainLabel() throws Exception {
+        var days = parser.parse(fixture()).days();
+
+        assertEquals(List.of("Một", "Hai", "Ba"), days.get(2).lesson().expressions());
+        assertEquals(List.of("Sáng nay", "Chiều mai"), days.get(3).lesson().expressions());
     }
 
     @ParameterizedTest

@@ -113,7 +113,8 @@ final class RoadmapParser {
         if (prompt.isBlank()) {
             throw new IllegalArgumentException("Expected a nonblank prompt");
         }
-        return new Day(number.intValue(), date, text(entry, "phase"), text(entry, "title"), kind, prompt);
+        LessonPrompt lesson = kind.equals("lesson") ? LessonPrompt.parse(prompt) : null;
+        return new Day(number.intValue(), date, text(entry, "phase"), text(entry, "title"), kind, prompt, lesson);
     }
 
     private static String text(JsonNode node, String field) {
@@ -126,5 +127,5 @@ final class RoadmapParser {
 
     record Roadmap(String sourceFormat, String key, String headline, String description, List<Day> days) {}
 
-    record Day(int number, LocalDate date, String phase, String title, String kind, String prompt) {}
+    record Day(int number, LocalDate date, String phase, String title, String kind, String prompt, LessonPrompt lesson) {}
 }
