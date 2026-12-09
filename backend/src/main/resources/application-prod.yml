@@ -1,0 +1,4 @@
+# Production: REVO_DB_URL, REVO_DB_USERNAME and REVO_DB_PASSWORD come from the environment.
+logging:
+  level:
+    root: INFO

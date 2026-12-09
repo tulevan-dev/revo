@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: revo-backend
+  autoconfigure:
+    # Revo has no password users; this also stops Boot generating a default one.
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${REVO_DB_URL}
+    username: ${REVO_DB_USERNAME}
+    password: ${REVO_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

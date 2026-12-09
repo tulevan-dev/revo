@@ -1,0 +1,16 @@
+# Local development. Defaults match deploy/docker-compose.dev.yml; the .env file at the
+# repository root, if present, overrides them.
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${REVO_DB_PORT:5433}/${REVO_DB_NAME:revo}
+    username: ${REVO_DB_USERNAME:revo}
+    password: ${REVO_DB_PASSWORD:local-dev-only}
+
+server:
+  address: localhost
+
+logging:
+  level:
+    com.revo: DEBUG

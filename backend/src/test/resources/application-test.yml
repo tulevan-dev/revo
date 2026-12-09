@@ -1,0 +1,4 @@
+# The datasource is supplied by Testcontainers (see TestcontainersConfiguration).
+logging:
+  level:
+    org.testcontainers: WARN
