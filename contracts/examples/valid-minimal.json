@@ -1,0 +1,18 @@
+{
+  "schema": "revo.session",
+  "schema_version": "1.0",
+  "session": {
+    "platform": "chatgpt",
+    "session_date": "2026-12-14",
+    "summary": "Luyện giới thiệu bản thân và lý do học tiếng Anh."
+  },
+  "items": [
+    {
+      "kind": "expression",
+      "text": "One reason is...",
+      "examples": [
+        {"text": "One reason is that I want to work with international teams.", "provenance": "LEARNER_UTTERANCE"}
+      ]
+    }
+  ]
+}
