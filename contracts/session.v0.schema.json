@@ -3,6 +3,7 @@
   "$id": "https://revo.app/schemas/session.v0.json",
   "title": "revo.session v0 (bản nháp)",
   "description": "Kết quả một buổi luyện Speaking do AI (ChatGPT/Claude/Gemini) xuất ra để nhập vào Revo. Schema chỉ định nghĩa JSON thuần: việc tách khối ```json hoặc lời dẫn thuộc về parser (P02-T01). Bản nháp v0 của P00-T02; bản chốt là session.v1.schema.json ở P02-T01.",
+  "$comment": "v0 chỉ được CHẶT HƠN hoặc BẰNG contract v1 (Revo_API_Contracts.md §3.3), không được lỏng hơn, để file Manual Capture Kit (CR-001) backfill được ở P02-T14. Khác biệt so với §3.3: minLength 1 cho chuỗi bắt buộc và lesson.title; pattern YYYY-MM-DD cho session_date; maxLength cho weakness.category (64) và reuse.item_text (200); maximum cho ref.item_index (39) và ref.mistake_index (19); uniqueItems cho choices và accepted_answers; minLength 1 cho phần tử của choices/accepted_answers. Quy tắc liên trường (§3.4) KHÔNG nằm trong schema, kiểm bằng code ở P02-T01.",
   "type": "object",
   "required": [
     "schema",
@@ -33,6 +34,7 @@
     "items": {
       "description": "Kiến thức của buổi học (expression/pattern). Tối đa 40 (BR-09). Được phép rỗng.",
       "type": "array",
+      "maxItems": 40,
       "items": {
         "$ref": "#/$defs/item"
       }
@@ -40,6 +42,7 @@
     "mistakes": {
       "description": "Lỗi sai người học THỰC SỰ mắc trong buổi. Tối đa 20.",
       "type": "array",
+      "maxItems": 20,
       "items": {
         "$ref": "#/$defs/mistake"
       }
@@ -47,6 +50,7 @@
     "weaknesses": {
       "description": "Nhóm điểm yếu AI nhận thấy qua buổi học. Tối đa 10.",
       "type": "array",
+      "maxItems": 10,
       "items": {
         "$ref": "#/$defs/weakness"
       }
@@ -54,6 +58,7 @@
     "exercises": {
       "description": "Bài tập AI tạo sẵn sau buổi học (FR-EX-06, CR-002) để không phải gọi API cho mỗi câu. Tối đa 40.",
       "type": "array",
+      "maxItems": 40,
       "items": {
         "$ref": "#/$defs/exercise"
       }
@@ -61,12 +66,30 @@
     "reuse_observations": {
       "description": "Lần người học tự dùng lại một expression đã học từ buổi trước. Tối đa 20.",
       "type": "array",
+      "maxItems": 20,
       "items": {
         "$ref": "#/$defs/reuse"
       }
     }
   },
   "$defs": {
+    "provenance": {
+      "description": "Nguồn gốc của nội dung học (BR-06). LEARNER_UTTERANCE = câu người học thật sự nói; LEARNER_MISTAKE = câu sai người học thật sự nói; NATIVE_VERSION = AI viết lại câu của người học cho tự nhiên hơn; AI_EXAMPLE = câu AI tự đặt, KHÔNG BAO GIỜ được tính là câu người học đã nói. Trong payload, LEARNER_MISTAKE được ngầm định cho mọi phần tử của mistakes[] (xem $defs/mistake); examples[] dùng $defs/exampleProvenance.",
+      "enum": [
+        "LEARNER_UTTERANCE",
+        "LEARNER_MISTAKE",
+        "NATIVE_VERSION",
+        "AI_EXAMPLE"
+      ]
+    },
+    "exampleProvenance": {
+      "description": "Provenance cho examples[] của item: tập con 3 giá trị của $defs/provenance, khớp CHECK của knowledge_examples (DB V3). Câu sai của người học đặt vào mistakes[], không đặt vào examples[].",
+      "enum": [
+        "LEARNER_UTTERANCE",
+        "NATIVE_VERSION",
+        "AI_EXAMPLE"
+      ]
+    },
     "mistakeCategory": {
       "description": "Loại lỗi, khớp seed mistake_categories (DB V3).",
       "enum": [
@@ -112,11 +135,15 @@
         },
         "duration_min": {
           "description": "Thời lượng buổi học, phút, 1..240.",
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
         },
         "summary": {
           "description": "Tóm tắt buổi học bằng lời của AI, 1..1500 ký tự (BR-09). Không chép transcript.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
         },
         "success_criteria_met": {
           "description": "Người học có đạt Success criteria của bài không.",
@@ -135,11 +162,14 @@
       "properties": {
         "day_no": {
           "description": "Số ngày trong lộ trình (Day N), >= 1.",
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1
         },
         "title": {
           "description": "Tiêu đề bài học, 1..200 ký tự.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         }
       }
     },
@@ -160,28 +190,33 @@
         },
         "text": {
           "description": "Nội dung expression/pattern, 2..200 ký tự.",
-          "type": "string"
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
         },
         "meaning_vi": {
           "description": "Nghĩa tiếng Việt, tối đa 300 ký tự; null nếu không có.",
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "maxLength": 300
         },
         "native_version": {
           "description": "Cách nói tự nhiên hơn (NATIVE_VERSION), tối đa 300 ký tự; null nếu không có.",
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "maxLength": 300
         },
         "usage_note": {
           "description": "Ghi chú cách dùng, tối đa 300 ký tự; null nếu không có.",
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "maxLength": 300
         },
         "role": {
           "description": "taught = AI dạy; practiced = người học luyện theo yêu cầu; used_spontaneously = người học tự dùng.",
@@ -194,6 +229,7 @@
         "examples": {
           "description": "Câu ví dụ, tối đa 5 (BR-09); mỗi câu bắt buộc có provenance.",
           "type": "array",
+          "maxItems": 5,
           "items": {
             "$ref": "#/$defs/example"
           }
@@ -210,11 +246,13 @@
       "properties": {
         "text": {
           "description": "Câu ví dụ, 1..300 ký tự.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
         },
         "provenance": {
-          "description": "Nguồn gốc câu ví dụ (BR-06). Enum được định nghĩa ở bước sau.",
-          "type": "string"
+          "description": "Nguồn gốc câu ví dụ (BR-06). Bắt buộc và phải trung thực.",
+          "$ref": "#/$defs/exampleProvenance"
         }
       }
     },
@@ -230,18 +268,23 @@
       "properties": {
         "original": {
           "description": "Câu sai nguyên văn của người học, 1..300 ký tự.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
         },
         "corrected": {
           "description": "Câu đã sửa tối thiểu cho đúng, 1..300 ký tự.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
         },
         "native_version": {
           "description": "Cách nói tự nhiên hơn, tối đa 300 ký tự; null nếu không có.",
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "maxLength": 300
         },
         "category": {
           "description": "Loại lỗi.",
@@ -252,7 +295,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "maxLength": 300
         }
       }
     },
@@ -265,11 +309,14 @@
       "properties": {
         "category": {
           "description": "Tên nhóm điểm yếu, 1..64 ký tự. Chuỗi mở; nên dùng tên loại lỗi của $defs/mistakeCategory.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
         },
         "note": {
           "description": "Ghi chú, tối đa 300 ký tự.",
-          "type": "string"
+          "type": "string",
+          "maxLength": 300
         }
       }
     },
@@ -295,15 +342,20 @@
         "ref": {
           "description": "Phần tử mà bài tập dựa vào (chỉ số từ 0). Cần ít nhất một khóa.",
           "type": "object",
+          "minProperties": 1,
           "additionalProperties": false,
           "properties": {
             "item_index": {
               "description": "Chỉ số trong items[], 0..39.",
-              "type": "integer"
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 39
             },
             "mistake_index": {
               "description": "Chỉ số trong mistakes[], 0..19.",
-              "type": "integer"
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 19
             }
           }
         },
@@ -316,25 +368,38 @@
         },
         "prompt": {
           "description": "Đề bài hiển thị cho người học, 1..400 ký tự.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
         },
         "choices": {
           "description": "Các lựa chọn khi answer_mode=choice: 2..5, không trùng nhau, mỗi lựa chọn 1..200 ký tự.",
           "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
           "items": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           }
         },
         "accepted_answers": {
           "description": "Các đáp án chấp nhận khi answer_mode=text: tối đa 6, không trùng nhau, mỗi đáp án 1..300 ký tự.",
           "type": "array",
+          "maxItems": 6,
+          "uniqueItems": true,
           "items": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
           }
         },
         "reference_answer": {
           "description": "Đáp án mẫu, 1..300 ký tự.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
         }
       }
     },
@@ -347,11 +412,14 @@
       "properties": {
         "item_text": {
           "description": "Expression đã học trước đó mà người học tự dùng lại, 1..200 ký tự.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         },
         "evidence": {
           "description": "Bằng chứng ngắn (người học dùng ở đâu), tối đa 300 ký tự. Không chép transcript.",
-          "type": "string"
+          "type": "string",
+          "maxLength": 300
         }
       }
     }
