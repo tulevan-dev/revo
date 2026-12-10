@@ -1,0 +1,85 @@
+{
+  "schema": "revo.session",
+  "schema_version": "1.0",
+  "prompt_token": "rvp_9fK2xQmA",
+  "session": {
+    "platform": "claude",
+    "lesson": {"day_no": 20, "title": "Describing steps in your study process"},
+    "session_date": "2026-12-05",
+    "duration_min": 28,
+    "summary": "Mô tả 3 bước học: lên kế hoạch, luyện nói, ôn lại. Dùng tốt 'First of all' và 'After that'; hay quên V-ing sau 'focus on'. Nói liền mạch khoảng 50 giây, đạt một phần tiêu chí.",
+    "success_criteria_met": "partial"
+  },
+  "items": [
+    {
+      "kind": "expression",
+      "text": "One reason is...",
+      "meaning_vi": "Một lý do là...",
+      "native_version": null,
+      "usage_note": "Mở đầu khi nêu lý do.",
+      "role": "practiced",
+      "examples": [
+        {"text": "One reason is that I want to work with international teams.", "provenance": "LEARNER_UTTERANCE"},
+        {"text": "One reason I study English is to work with international teams.", "provenance": "NATIVE_VERSION"},
+        {"text": "One reason is the lack of clear requirements.", "provenance": "AI_EXAMPLE"}
+      ]
+    },
+    {
+      "kind": "pattern",
+      "text": "After that, I + V...",
+      "meaning_vi": "Sau đó, tôi...",
+      "usage_note": "Nối các bước theo thứ tự thời gian.",
+      "role": "taught",
+      "examples": [
+        {"text": "After that, I review my notes for ten minutes.", "provenance": "AI_EXAMPLE"}
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "original": "I focus on improve my speaking.",
+      "corrected": "I focus on improving my speaking.",
+      "native_version": "I'm focusing on improving my speaking.",
+      "category": "word_choice",
+      "explanation_vi": "Sau 'focus on' dùng V-ing."
+    },
+    {
+      "original": "I am agree with you.",
+      "corrected": "I agree with you.",
+      "native_version": null,
+      "category": "other",
+      "explanation_vi": null
+    }
+  ],
+  "weaknesses": [
+    {"category": "preposition", "note": "Nhầm dạng động từ sau giới từ 2 buổi liên tiếp."}
+  ],
+  "exercises": [
+    {
+      "type": "correct_mistake",
+      "ref": {"mistake_index": 0},
+      "answer_mode": "text",
+      "prompt": "Sửa câu: I focus on improve my speaking.",
+      "accepted_answers": ["I focus on improving my speaking.", "I'm focusing on improving my speaking."],
+      "reference_answer": "I focus on improving my speaking."
+    },
+    {
+      "type": "flashcard_en_vi",
+      "ref": {"item_index": 0},
+      "answer_mode": "choice",
+      "prompt": "One reason is...",
+      "choices": ["Một lý do là...", "Ví dụ như...", "Còn bạn thì sao?"],
+      "reference_answer": "Một lý do là..."
+    },
+    {
+      "type": "apply_pattern",
+      "ref": {"item_index": 1},
+      "answer_mode": "text",
+      "prompt": "Dùng 'After that, I...' để nói bước bạn làm sau khi luyện nói.",
+      "reference_answer": "After that, I review the new words."
+    }
+  ],
+  "reuse_observations": [
+    {"item_text": "For example,...", "evidence": "Người học tự dùng 'For example,' khi giải thích bước 2."}
+  ]
+}
