@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://revo.app/schemas/session.v0.json",
+  "title": "revo.session v0 (bản nháp)",
+  "description": "Kết quả một buổi luyện Speaking do AI (ChatGPT/Claude/Gemini) xuất ra để nhập vào Revo. Schema chỉ định nghĩa JSON thuần: việc tách khối ```json hoặc lời dẫn thuộc về parser (P02-T01). Bản nháp v0 của P00-T02; bản chốt là session.v1.schema.json ở P02-T01.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "session",
+    "items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "description": "Tên contract. Luôn là 'revo.session'.",
+      "const": "revo.session"
+    },
+    "schema_version": {
+      "description": "Phiên bản contract dạng MAJOR.MINOR. Thêm field tùy chọn = tăng MINOR; đổi/bỏ field bắt buộc = tăng MAJOR. v0 nhận '1.x' để dữ liệu thu sớm tương thích với v1.",
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "prompt_token": {
+      "description": "Token Revo gắn vào prompt đã sinh (BR-27). Tùy chọn: Manual Capture Kit chưa có token nên BỎ HẲN field này, không ghi null.",
+      "type": "string",
+      "pattern": "^rvp_[A-Za-z0-9]{8,32}$"
+    },
+    "session": {
+      "description": "Thông tin chung của buổi học.",
+      "$ref": "#/$defs/session"
+    },
+    "items": {
+      "description": "Kiến thức của buổi học (expression/pattern). Tối đa 40 (BR-09). Được phép rỗng.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "mistakes": {
+      "description": "Lỗi sai người học THỰC SỰ mắc trong buổi. Tối đa 20.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mistake"
+      }
+    },
+    "weaknesses": {
+      "description": "Nhóm điểm yếu AI nhận thấy qua buổi học. Tối đa 10.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/weakness"
+      }
+    },
+    "exercises": {
+      "description": "Bài tập AI tạo sẵn sau buổi học (FR-EX-06, CR-002) để không phải gọi API cho mỗi câu. Tối đa 40.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exercise"
+      }
+    },
+    "reuse_observations": {
+      "description": "Lần người học tự dùng lại một expression đã học từ buổi trước. Tối đa 20.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reuse"
+      }
+    }
+  },
+  "$defs": {
+    "mistakeCategory": {
+      "description": "Loại lỗi, khớp seed mistake_categories (DB V3).",
+      "enum": [
+        "tense",
+        "article",
+        "preposition",
+        "word_choice",
+        "word_order",
+        "subject_verb_agreement",
+        "collocation",
+        "plural_countable",
+        "pronoun",
+        "other"
+      ]
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "session_date",
+        "summary"
+      ],
+      "properties": {
+        "platform": {
+          "description": "Nền tảng AI đã dùng cho buổi học.",
+          "enum": [
+            "chatgpt",
+            "claude",
+            "gemini",
+            "other"
+          ]
+        },
+        "lesson": {
+          "description": "Bài học trong lộ trình mà buổi này thực hiện.",
+          "$ref": "#/$defs/lesson"
+        },
+        "session_date": {
+          "description": "Ngày học theo lịch người học, dạng YYYY-MM-DD. Có thêm pattern để validator không kiểm 'format' vẫn bắt được sai định dạng.",
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "duration_min": {
+          "description": "Thời lượng buổi học, phút, 1..240.",
+          "type": "integer"
+        },
+        "summary": {
+          "description": "Tóm tắt buổi học bằng lời của AI, 1..1500 ký tự (BR-09). Không chép transcript.",
+          "type": "string"
+        },
+        "success_criteria_met": {
+          "description": "Người học có đạt Success criteria của bài không.",
+          "enum": [
+            "yes",
+            "partial",
+            "no",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "day_no": {
+          "description": "Số ngày trong lộ trình (Day N), >= 1.",
+          "type": "integer"
+        },
+        "title": {
+          "description": "Tiêu đề bài học, 1..200 ký tự.",
+          "type": "string"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text"
+      ],
+      "properties": {
+        "kind": {
+          "description": "expression = cụm từ dùng nguyên; pattern = mẫu câu có chỗ trống.",
+          "enum": [
+            "expression",
+            "pattern"
+          ]
+        },
+        "text": {
+          "description": "Nội dung expression/pattern, 2..200 ký tự.",
+          "type": "string"
+        },
+        "meaning_vi": {
+          "description": "Nghĩa tiếng Việt, tối đa 300 ký tự; null nếu không có.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "native_version": {
+          "description": "Cách nói tự nhiên hơn (NATIVE_VERSION), tối đa 300 ký tự; null nếu không có.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage_note": {
+          "description": "Ghi chú cách dùng, tối đa 300 ký tự; null nếu không có.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "taught = AI dạy; practiced = người học luyện theo yêu cầu; used_spontaneously = người học tự dùng.",
+          "enum": [
+            "taught",
+            "practiced",
+            "used_spontaneously"
+          ]
+        },
+        "examples": {
+          "description": "Câu ví dụ, tối đa 5 (BR-09); mỗi câu bắt buộc có provenance.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/example"
+          }
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "provenance"
+      ],
+      "properties": {
+        "text": {
+          "description": "Câu ví dụ, 1..300 ký tự.",
+          "type": "string"
+        },
+        "provenance": {
+          "description": "Nguồn gốc câu ví dụ (BR-06). Enum được định nghĩa ở bước sau.",
+          "type": "string"
+        }
+      }
+    },
+    "mistake": {
+      "description": "Một lỗi sai. Provenance cố định LEARNER_MISTAKE (BR-06) nên không có field provenance: chỉ ghi lỗi người học thật sự mắc.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original",
+        "corrected",
+        "category"
+      ],
+      "properties": {
+        "original": {
+          "description": "Câu sai nguyên văn của người học, 1..300 ký tự.",
+          "type": "string"
+        },
+        "corrected": {
+          "description": "Câu đã sửa tối thiểu cho đúng, 1..300 ký tự.",
+          "type": "string"
+        },
+        "native_version": {
+          "description": "Cách nói tự nhiên hơn, tối đa 300 ký tự; null nếu không có.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "description": "Loại lỗi.",
+          "$ref": "#/$defs/mistakeCategory"
+        },
+        "explanation_vi": {
+          "description": "Giải thích bằng tiếng Việt, tối đa 300 ký tự; null nếu không có.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "weakness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category"
+      ],
+      "properties": {
+        "category": {
+          "description": "Tên nhóm điểm yếu, 1..64 ký tự. Chuỗi mở; nên dùng tên loại lỗi của $defs/mistakeCategory.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Ghi chú, tối đa 300 ký tự.",
+          "type": "string"
+        }
+      }
+    },
+    "exercise": {
+      "description": "Bài tập tạo sẵn. Quy tắc liên trường kiểm bằng code ở P02-T01 (Revo_API_Contracts.md §3.4), không kiểm bằng schema: (1) ref.item_index/mistake_index trỏ tới phần tử tồn tại; (2) choices có đúng một phần tử bằng reference_answer; (3) answer_mode=text ⇒ có accepted_answers hoặc reference_answer; (4) trả lời text khác đáp án mẫu ⇒ UNSURE, không tự chấm sai (BR-12).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "ref",
+        "answer_mode",
+        "prompt"
+      ],
+      "properties": {
+        "type": {
+          "description": "Dạng bài tập.",
+          "enum": [
+            "flashcard_en_vi",
+            "correct_mistake",
+            "apply_pattern"
+          ]
+        },
+        "ref": {
+          "description": "Phần tử mà bài tập dựa vào (chỉ số từ 0). Cần ít nhất một khóa.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "item_index": {
+              "description": "Chỉ số trong items[], 0..39.",
+              "type": "integer"
+            },
+            "mistake_index": {
+              "description": "Chỉ số trong mistakes[], 0..19.",
+              "type": "integer"
+            }
+          }
+        },
+        "answer_mode": {
+          "description": "choice = chọn đáp án; text = gõ câu trả lời.",
+          "enum": [
+            "choice",
+            "text"
+          ]
+        },
+        "prompt": {
+          "description": "Đề bài hiển thị cho người học, 1..400 ký tự.",
+          "type": "string"
+        },
+        "choices": {
+          "description": "Các lựa chọn khi answer_mode=choice: 2..5, không trùng nhau, mỗi lựa chọn 1..200 ký tự.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "accepted_answers": {
+          "description": "Các đáp án chấp nhận khi answer_mode=text: tối đa 6, không trùng nhau, mỗi đáp án 1..300 ký tự.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reference_answer": {
+          "description": "Đáp án mẫu, 1..300 ký tự.",
+          "type": "string"
+        }
+      }
+    },
+    "reuse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_text"
+      ],
+      "properties": {
+        "item_text": {
+          "description": "Expression đã học trước đó mà người học tự dùng lại, 1..200 ký tự.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Bằng chứng ngắn (người học dùng ở đâu), tối đa 300 ký tự. Không chép transcript.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}
